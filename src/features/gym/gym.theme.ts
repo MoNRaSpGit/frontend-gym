@@ -1,13 +1,14 @@
 // Apariencia de la app (03/12/2026, pedido explicito): el cliente elige entre
 // 4 estilos desde el menu del usuario. Se guarda en este equipo (no en el
 // servidor): cada celular/PC recuerda el suyo.
-export type GymTheme = "estandar" | "oscuro" | "claro" | "azul";
+export type GymTheme = "estandar" | "oscuro" | "claro" | "azul" | "rosado";
 
 export const GYM_THEMES: { id: GymTheme; label: string; colors: [string, string, string] }[] = [
   { id: "estandar", label: "Estándar", colors: ["#151a23", "#1e2530", "#e6b325"] },
   { id: "oscuro", label: "Oscuro", colors: ["#050505", "#121212", "#e6b325"] },
   { id: "claro", label: "Claro", colors: ["#f3f4f6", "#ffffff", "#b07d0a"] },
-  { id: "azul", label: "Azul", colors: ["#0d1b2e", "#14273f", "#4fb3ff"] }
+  { id: "azul", label: "Azul", colors: ["#0d1b2e", "#14273f", "#4fb3ff"] },
+  { id: "rosado", label: "Rosado", colors: ["#2a1422", "#3a1d30", "#ff6fae"] }
 ];
 
 const STORAGE_KEY = "frontend-gym.theme";
