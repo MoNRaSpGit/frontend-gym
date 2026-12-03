@@ -38,7 +38,7 @@
 .bk-day--on,
 .bk-class--on {
   background: var(--color-accent);
-  color: #1b1500;
+  color: var(--color-on-accent);
   border-color: var(--color-accent);
 }
 .bk-classes {
@@ -107,7 +107,7 @@
   font-weight: 700;
   font-size: 14px;
   background: var(--color-accent);
-  color: #1b1500;
+  color: var(--color-on-accent);
   cursor: pointer;
 }
 .bk-btn:disabled {

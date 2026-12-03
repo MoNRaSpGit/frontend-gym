@@ -18,6 +18,7 @@ import { GymExpensesSection } from "./components/GymExpensesSection";
 import { GymSummarySection } from "./components/GymSummarySection";
 import { GymStudentsSection, type GymStudentInput } from "./components/GymStudentsSection";
 import { GymCheckInSection } from "./components/GymCheckInSection";
+import { GymUserMenu } from "./components/GymUserMenu";
 import { GymShopSection } from "./components/GymShopSection";
 import { GymBookingAdminSection } from "../booking/GymBookingAdminSection";
 import { GymActivitiesSection } from "./components/GymActivitiesSection";
@@ -506,13 +507,7 @@ export function GymHomePage({ userName, workspaceKey, onLogout, onSessionExpired
     <div className="gym-page">
       <header className="gym-header">
         <h1>Gym</h1>
-        <div className="gym-header-user">
-          <span className="gym-header-avatar">{userName.charAt(0).toUpperCase()}</span>
-          <span>{userName}</span>
-          <button type="button" className="gym-ghost-button" onClick={onLogout}>
-            Salir
-          </button>
-        </div>
+        <GymUserMenu userName={userName} onLogout={onLogout} />
       </header>
 
       <nav className="gym-tabs">

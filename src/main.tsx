@@ -6,6 +6,9 @@ import { GymPublicBooking } from "./features/booking/GymPublicBooking";
 import { GymApp } from "./features/gym/GymApp";
 import { AppUpdateNotice } from "./shared/components/AppUpdateNotice";
 import "./styles/global.css";
+import { applyGymTheme, loadGymTheme } from "./features/gym/gym.theme";
+
+applyGymTheme(loadGymTheme());
 
 if (import.meta.env.PROD && "serviceWorker" in navigator) {
   window.addEventListener("load", () => {
