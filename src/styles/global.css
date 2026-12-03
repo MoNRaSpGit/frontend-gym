@@ -55,6 +55,18 @@
   --color-on-accent: #06192b;
 }
 
+:root[data-theme="rosado"] {
+  --color-bg: #2a1422;
+  --color-surface: #3a1d30;
+  --color-surface-alt: #46243a;
+  --color-text: #fdf0f6;
+  --color-muted: #c9a3b7;
+  --color-border: #57304a;
+  --color-accent: #ff6fae;
+  --color-accent-dark: #d1478a;
+  --color-on-accent: #2a0a1a;
+}
+
 /* Menu del usuario y ventana de Apariencia */
 .gym-user-menu {
   position: relative;
