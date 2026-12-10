@@ -37,6 +37,13 @@ const TAB_LABELS: Record<GymTab, string> = {
   ingresar: "Ingresar"
 };
 
+// Pestañas OCULTAS por cliente (10/12/2026, pedido del usuario "por ahora ocultarlo"):
+// no se borra nada, solo no se ven. Para volver a mostrar una, sacarla de la lista.
+const HIDDEN_TABS: Record<string, GymTab[]> = {
+  pablom: ["actividades", "turnos", "progreso", "gastos", "tienda", "resumen", "ingresar"], // Pablo M: solo Alumnos
+  alegym: ["actividades", "turnos"] // Ale
+};
+
 const EMPTY_DATA: GymWorkspaceData = { expenses: [], movements: [], students: [], checkIns: [], progressRecords: [], activities: [], auditLog: [] };
 
 // Workspaces guardados antes de Alumnos / Ingresar / Mi Progreso no traen
@@ -511,7 +518,7 @@ export function GymHomePage({ userName, workspaceKey, onLogout, onSessionExpired
       </header>
 
       <nav className="gym-tabs">
-        {(Object.keys(TAB_LABELS) as GymTab[]).map((item) => (
+        {(Object.keys(TAB_LABELS) as GymTab[]).filter((item) => !(HIDDEN_TABS[workspaceKey] ?? []).includes(item)).map((item) => (
           <button
             key={item}
             type="button"
