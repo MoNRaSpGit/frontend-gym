@@ -2,12 +2,26 @@ import { useEffect, useState } from "react";
 import { fetchGymNotice, loginGym, logoutGym, markGymNoticeSeen } from "./gym.client";
 import { GymHomePage } from "./GymHomePage";
 import { GymLoginScreen } from "./components/GymLoginScreen";
+import { PaymentDueNotice } from "./components/PaymentDueNotice";
 import { ServiceExpiredNotice } from "./components/ServiceExpiredNotice";
 import { clearGymSession, loadGymSession, saveGymSession, type GymSession } from "./gym.session";
 
 // "vistaprevia" es un usuario de prueba para ver el cartel: le sale siempre,
 // sin depender de Scrum.
 const PREVIEW_USERNAME = "vistaprevia";
+
+// Aviso de cuota (10/12/2026): clientes a los que les sale la ventana con los
+// datos de Prex al entrar. Sacar de la lista cuando paguen.
+const PAYMENT_DUE_WORKSPACES = ["alegym"];
+const PAYMENT_SHOWN_KEY = "frontend-gym.payment-notice-shown";
+
+function wasPaymentNoticeShown(): boolean {
+  try {
+    return sessionStorage.getItem(PAYMENT_SHOWN_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
 
 // Una vez por inicio de sesion: si el cliente cierra el aviso, no vuelve a
 // salir hasta el proximo login (F5 incluido).
@@ -38,6 +52,7 @@ export function GymApp() {
   const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
   const [showNotice, setShowNotice] = useState(false);
+  const [paymentClosed, setPaymentClosed] = useState(wasPaymentNoticeShown);
 
   // Aviso de demora (11/11/2026): se activa desde Scrum (Clientes) para el
   // usuario de este cliente. Al iniciar sesion se pregunta si esta activo
@@ -99,6 +114,17 @@ export function GymApp() {
     setShowNotice(false);
   }
 
+  function handleClosePayment() {
+    try {
+      sessionStorage.setItem(PAYMENT_SHOWN_KEY, "1");
+    } catch {
+      // Sin sessionStorage: se cierra igual en esta visita.
+    }
+    setPaymentClosed(true);
+  }
+
+  const showPayment = !paymentClosed && PAYMENT_DUE_WORKSPACES.includes(session?.user.workspaceKey ?? "");
+
   if (!session) {
     return (
       <GymLoginScreen
@@ -112,6 +138,7 @@ export function GymApp() {
   return (
     <>
       {showNotice && <ServiceExpiredNotice onClose={handleCloseNotice} />}
+      {showPayment && <PaymentDueNotice onClose={handleClosePayment} />}
       {/* Aviso de turnos (modal que cubre la pantalla): solo Ale Gym. */}
       <GymHomePage
         userName={session.user.fullName ?? session.user.username}

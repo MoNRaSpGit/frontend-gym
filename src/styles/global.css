@@ -1806,3 +1806,17 @@ button {
 .gym-time-boxes { display: flex; align-items: center; gap: 6px; }
 .gym-time-boxes input { width: 100%; min-width: 0; text-align: center; }
 .gym-time-boxes b { font-size: 18px; }
+
+/* Aviso de cuota (PaymentDueNotice). */
+.gym-payment-notice p {
+  margin: 0;
+  line-height: 1.45;
+}
+
+.gym-payment-notice-data {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--color-surface-alt);
+}
