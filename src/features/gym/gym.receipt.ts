@@ -117,7 +117,7 @@ async function buildCardReceipt(ctx: CanvasRenderingContext2D, W: number, input:
   ctx.textAlign = "left";
   ctx.fillStyle = theme.label;
   ctx.font = "600 32px system-ui, Arial, sans-serif";
-  ctx.fillText("Cliente:", 56, 520);
+  ctx.fillText("Alumno:", 56, 520);
   ctx.fillStyle = theme.text;
   ctx.font = "800 52px system-ui, Arial, sans-serif";
   ctx.fillText(input.studentName, 56, 585);
@@ -217,11 +217,11 @@ function buildTicketReceipt(ctx: CanvasRenderingContext2D, W: number, input: Rec
   ctx.fillText("PAGADO", 0, 18);
   ctx.restore();
 
-  // Cliente.
+  // Alumno (10/12/2026: antes decia "Cliente").
   ctx.textAlign = "left";
   ctx.fillStyle = "#8a8370";
   ctx.font = "700 26px system-ui, Arial, sans-serif";
-  ctx.fillText("CLIENTE", left + 20, top + 470);
+  ctx.fillText("ALUMNO", left + 20, top + 470);
   ctx.fillStyle = "#1c1c1c";
   ctx.font = "800 46px system-ui, Arial, sans-serif";
   ctx.fillText(input.studentName, left + 20, top + 525);
