@@ -1,49 +1,13 @@
 import { useEffect, useState } from "react";
-import { fetchGymNotice, loginGym, logoutGym, markGymNoticeSeen } from "./gym.client";
+import { acceptGymNotice, fetchGymNotice, loginGym, logoutGym, markGymNoticeSeen, type GymNotice } from "./gym.client";
 import { GymHomePage } from "./GymHomePage";
 import { GymLoginScreen } from "./components/GymLoginScreen";
 import { PaymentDueNotice } from "./components/PaymentDueNotice";
-import { ServiceExpiredNotice } from "./components/ServiceExpiredNotice";
 import { clearGymSession, loadGymSession, saveGymSession, type GymSession } from "./gym.session";
 
 // "vistaprevia" es un usuario de prueba para ver el cartel: le sale siempre,
 // sin depender de Scrum.
 const PREVIEW_USERNAME = "vistaprevia";
-
-// Aviso de cuota (10/12/2026): clientes a los que les sale la ventana con los
-// datos de Prex al entrar. Sacar de la lista cuando paguen.
-const PAYMENT_DUE_WORKSPACES = ["alegym"];
-const PAYMENT_SHOWN_KEY = "frontend-gym.payment-notice-shown";
-
-function wasPaymentNoticeShown(): boolean {
-  try {
-    return sessionStorage.getItem(PAYMENT_SHOWN_KEY) === "1";
-  } catch {
-    return false;
-  }
-}
-
-// Una vez por inicio de sesion: si el cliente cierra el aviso, no vuelve a
-// salir hasta el proximo login (F5 incluido).
-function noticeShownKey(token: string) {
-  return `frontend-gym.notice-shown.${token.slice(-12)}`;
-}
-
-function wasNoticeShown(token: string): boolean {
-  try {
-    return sessionStorage.getItem(noticeShownKey(token)) === "1";
-  } catch {
-    return false;
-  }
-}
-
-function rememberNoticeShown(token: string) {
-  try {
-    sessionStorage.setItem(noticeShownKey(token), "1");
-  } catch {
-    // Sin sessionStorage: se cierra igual en esta visita.
-  }
-}
 
 // Login con usuario y contraseña desde 30/09/2026 (antes "pasaba
 // directo" en fase de pruebas).
@@ -51,29 +15,27 @@ export function GymApp() {
   const [session, setSession] = useState<GymSession | null>(loadGymSession);
   const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
-  const [showNotice, setShowNotice] = useState(false);
-  const [paymentClosed, setPaymentClosed] = useState(wasPaymentNoticeShown);
+  const [notice, setNotice] = useState<GymNotice | null>(null);
 
-  // Aviso de demora (11/11/2026): se activa desde Scrum (Clientes) para el
-  // usuario de este cliente. Al iniciar sesion se pregunta si esta activo
-  // y, si lo esta, salta el cartel hasta que toque Aceptar.
+  // Avisos de cuota (11/12/2026): se activan desde Scrum (Clientes) con
+  // "Recordar" (faltan 2 dias) o "Vencido". Al entrar se pregunta si hay uno
+  // activo; sale la ventana con los datos de Prex y "Aceptar" lo apaga en el
+  // servidor (no vuelve a salir).
   useEffect(() => {
     if (!session) {
-      setShowNotice(false);
+      setNotice(null);
       return;
     }
-    const token = session.token;
-    if (wasNoticeShown(token)) return;
     const isPreview = session.user.username.toLowerCase() === PREVIEW_USERNAME;
     if (isPreview) {
-      setShowNotice(true);
+      setNotice({ active: true, kind: "overdue", dueDate: null });
       return;
     }
     let cancelled = false;
     fetchGymNotice()
       .then((result) => {
         if (cancelled || !result.active) return;
-        setShowNotice(true);
+        setNotice(result);
         void markGymNoticeSeen();
       })
       .catch(() => undefined);
@@ -99,7 +61,7 @@ export function GymApp() {
   function handleLogout() {
     void logoutGym();
     clearGymSession();
-    setShowNotice(false);
+    setNotice(null);
     setSession(null);
   }
 
@@ -109,21 +71,11 @@ export function GymApp() {
     setLoginError("Tu sesión venció. Volvé a iniciar sesión.");
   }
 
-  function handleCloseNotice() {
-    if (session) rememberNoticeShown(session.token);
-    setShowNotice(false);
+  function handleAcceptNotice() {
+    const isPreview = session?.user.username.toLowerCase() === PREVIEW_USERNAME;
+    if (!isPreview) void acceptGymNotice();
+    setNotice(null);
   }
-
-  function handleClosePayment() {
-    try {
-      sessionStorage.setItem(PAYMENT_SHOWN_KEY, "1");
-    } catch {
-      // Sin sessionStorage: se cierra igual en esta visita.
-    }
-    setPaymentClosed(true);
-  }
-
-  const showPayment = !paymentClosed && PAYMENT_DUE_WORKSPACES.includes(session?.user.workspaceKey ?? "");
 
   if (!session) {
     return (
@@ -137,8 +89,7 @@ export function GymApp() {
 
   return (
     <>
-      {showNotice && <ServiceExpiredNotice onClose={handleCloseNotice} />}
-      {showPayment && <PaymentDueNotice onClose={handleClosePayment} />}
+      {notice && <PaymentDueNotice kind={notice.kind} dueDate={notice.dueDate} onClose={handleAcceptNotice} />}
       {/* Aviso de turnos (modal que cubre la pantalla): solo Ale Gym. */}
       <GymHomePage
         userName={session.user.fullName ?? session.user.username}

@@ -60,9 +60,18 @@ export async function logoutGym(): Promise<void> {
 }
 
 // Aviso de demora activado desde Scrum (11/11/2026).
-export async function fetchGymNotice(): Promise<{ active: boolean }> {
-  const response = await fetch(buildUrl("/gym/notice"), { headers: authHeaders() });
-  return readJson<{ active: boolean }>(response);
+// kind: "reminder" (faltan 2 dias) u "overdue" (vencido); null = aviso viejo (vencido).
+export type GymNotice = { active: boolean; kind: "reminder" | "overdue" | null; dueDate: string | null };
+
+export async function fetchGymNotice(): Promise<GymNotice> {
+  const response = await fetch(buildUrl("/gym/notice"), { headers: authHeaders(), cache: "no-store" });
+  const data = await readJson<Partial<GymNotice>>(response);
+  return { active: data.active === true, kind: data.kind ?? null, dueDate: data.dueDate ?? null };
+}
+
+// "Aceptar" en el cartel (11/12/2026): se apaga en el servidor.
+export async function acceptGymNotice(): Promise<void> {
+  await fetch(buildUrl("/gym/notice/accept"), { method: "POST", headers: authHeaders() }).catch(() => undefined);
 }
 
 export async function markGymNoticeSeen(): Promise<void> {
